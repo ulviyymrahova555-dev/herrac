@@ -1,0 +1,747 @@
+<!DOCTYPE html>
+<html lang="az">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HƏRRAC — Sosial Tədqiqat</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=DM+Mono:wght@400;500&family=Sora:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg:#0f0c05; --surface:#1a1508; --card:#211c0a; --border:#3d3210;
+  --gold:#f0c040; --gold2:#d4a017; --amber:#f59e0b; --cream:#fdf6e3;
+  --green:#22c55e; --red:#ef4444; --text:#e8d98a; --muted:#8a7a3a;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{background:var(--bg);font-family:'Sora',sans-serif;color:var(--text);min-height:100vh;overflow-x:hidden;}
+body::before{content:'';position:fixed;inset:0;z-index:0;background:
+  radial-gradient(ellipse 80% 50% at 20% 20%,rgba(240,192,64,.06) 0%,transparent 60%),
+  radial-gradient(ellipse 60% 40% at 80% 80%,rgba(213,160,23,.05) 0%,transparent 60%),
+  repeating-linear-gradient(45deg,transparent 0,transparent 40px,rgba(255,255,255,.012) 40px,rgba(255,255,255,.012) 41px);
+  pointer-events:none;}
+.money-particle{position:fixed;font-size:1.2rem;pointer-events:none;z-index:200;animation:moneyFly 1.2s ease-out forwards;}
+@keyframes moneyFly{0%{opacity:1;transform:translateY(0) scale(1)}100%{opacity:0;transform:translateY(-80px) scale(.5)}}
+#app{position:relative;z-index:1;min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px;}
+
+/* INTRO */
+#intro{text-align:center;max-width:600px;animation:fadeUp .8s ease;}
+.gavel-icon{font-size:5rem;display:block;margin-bottom:16px;animation:hammerBounce 1.5s ease-in-out infinite;filter:drop-shadow(0 0 20px rgba(240,192,64,.6));}
+@keyframes hammerBounce{0%,100%{transform:rotate(-15deg)}50%{transform:rotate(10deg) translateY(-4px)}}
+#intro h1{font-family:'Playfair Display',serif;font-size:clamp(3rem,8vw,6rem);font-weight:900;color:var(--gold);letter-spacing:6px;text-shadow:0 0 40px rgba(240,192,64,.5),0 2px 0 var(--gold2);margin-bottom:8px;}
+#intro .subtitle{font-family:'DM Mono',monospace;color:var(--muted);font-size:.9rem;letter-spacing:3px;text-transform:uppercase;margin-bottom:32px;}
+.rule-cards{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:32px;}
+.rule-card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:14px 16px;text-align:left;}
+.rule-card .rule-icon{font-size:1.5rem;margin-bottom:6px;display:block;}
+.rule-card .rule-title{font-size:.75rem;color:var(--amber);font-weight:700;letter-spacing:1px;text-transform:uppercase;margin-bottom:4px;}
+.rule-card p{font-size:.82rem;color:var(--muted);line-height:1.5;}
+.btn-primary{background:linear-gradient(135deg,var(--gold2),var(--gold));color:var(--bg);border:none;padding:16px 52px;font-family:'Playfair Display',serif;font-size:1.2rem;font-weight:700;border-radius:60px;cursor:pointer;letter-spacing:2px;box-shadow:0 0 30px rgba(240,192,64,.35),0 4px 0 var(--gold2);transition:all .2s;}
+.btn-primary:hover{transform:translateY(-2px);box-shadow:0 0 50px rgba(240,192,64,.6),0 6px 0 var(--gold2);}
+
+/* PLAYER INPUT */
+#player-input{text-align:center;animation:fadeUp .5s ease;}
+#player-input h2{font-family:'Playfair Display',serif;font-size:2rem;color:var(--gold);margin-bottom:24px;}
+.styled-input{background:var(--card);border:2px solid var(--border);border-radius:10px;padding:14px 22px;color:var(--cream);font-family:'Sora',sans-serif;font-size:1.1rem;width:300px;max-width:90%;text-align:center;outline:none;margin-bottom:20px;transition:border-color .2s;display:block;margin-left:auto;margin-right:auto;}
+.styled-input:focus{border-color:var(--gold);}
+.styled-input::placeholder{color:var(--muted);}
+
+/* GAME */
+#game{width:100%;max-width:860px;display:none;}
+.top-bar{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px;padding:10px 18px;background:var(--card);border:1px solid var(--border);border-radius:12px;}
+.player-badge{display:flex;align-items:center;gap:8px;font-family:'Playfair Display',serif;font-size:1rem;color:var(--gold);}
+.budget-display{text-align:right;}
+.budget-label{font-size:.65rem;color:var(--muted);letter-spacing:2px;text-transform:uppercase;}
+.budget-value{font-family:'DM Mono',monospace;font-size:1.5rem;font-weight:500;color:var(--green);transition:color .4s;}
+.budget-value.losing{color:var(--red);}
+.q-progress{font-size:.75rem;color:var(--muted);font-family:'DM Mono',monospace;letter-spacing:1px;}
+.phase-banner{text-align:center;margin-bottom:12px;font-family:'DM Mono',monospace;font-size:.75rem;letter-spacing:3px;text-transform:uppercase;padding:6px 16px;border-radius:20px;display:inline-block;width:100%;}
+.phase-banner.auction{background:rgba(245,158,11,.15);color:var(--amber);border:1px solid rgba(245,158,11,.3);}
+.phase-banner.answer{background:rgba(34,197,94,.12);color:var(--green);border:1px solid rgba(34,197,94,.3);}
+.q-card{background:var(--card);border:2px solid var(--border);border-radius:16px;padding:28px 32px;margin-bottom:18px;text-align:center;font-size:clamp(.95rem,2.2vw,1.15rem);font-weight:600;line-height:1.7;position:relative;overflow:hidden;animation:slideIn .4s cubic-bezier(.34,1.3,.64,1);}
+.q-card::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,transparent,var(--gold),transparent);animation:shimmer 2s linear infinite;}
+@keyframes shimmer{0%{transform:translateX(-100%)}100%{transform:translateX(100%)}}
+.timer-section{margin-bottom:14px;}
+.timer-row{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;}
+.timer-label{font-size:.7rem;color:var(--muted);letter-spacing:2px;font-family:'DM Mono',monospace;text-transform:uppercase;}
+.timer-count{font-family:'DM Mono',monospace;font-size:1.8rem;font-weight:500;color:var(--gold);transition:color .3s;min-width:42px;text-align:right;}
+.timer-count.urgent{color:var(--red);animation:pulse .5s ease-in-out infinite alternate;}
+@keyframes pulse{from{opacity:1}to{opacity:.5}}
+.timer-track{height:6px;background:rgba(255,255,255,.08);border-radius:3px;overflow:hidden;}
+.timer-fill{height:100%;border-radius:3px;background:linear-gradient(90deg,var(--amber),var(--gold));transition:width 1s linear,background .3s;}
+#auction-section{animation:fadeUp .4s ease;}
+.bid-display{text-align:center;margin-bottom:16px;}
+.bid-label{font-size:.65rem;color:var(--muted);text-transform:uppercase;letter-spacing:2px;font-family:'DM Mono',monospace;}
+.bid-amount{font-family:'DM Mono',monospace;font-size:3.5rem;font-weight:500;color:var(--gold);text-shadow:0 0 20px rgba(240,192,64,.5);transition:all .2s;}
+.bid-amount.bump{animation:bidBump .2s ease;}
+@keyframes bidBump{0%,100%{transform:scale(1)}50%{transform:scale(1.12)}}
+.bid-buttons{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:14px;}
+.bid-btn{background:var(--surface);border:1.5px solid var(--border);border-radius:10px;padding:12px 8px;color:var(--text);font-family:'DM Mono',monospace;font-size:.85rem;font-weight:500;cursor:pointer;transition:all .2s;}
+.bid-btn:hover{background:rgba(240,192,64,.12);border-color:var(--gold);color:var(--gold);transform:translateY(-2px);}
+.bid-btn.max-btn{background:rgba(240,192,64,.1);border-color:var(--gold2);color:var(--amber);font-weight:700;}
+.bid-actions{display:flex;gap:10px;}
+.bid-confirm{flex:2;background:linear-gradient(135deg,var(--gold2),var(--gold));border:none;border-radius:12px;padding:14px;color:var(--bg);font-family:'Playfair Display',serif;font-size:1.1rem;font-weight:700;cursor:pointer;letter-spacing:1px;transition:all .2s;box-shadow:0 0 20px rgba(240,192,64,.3);}
+.bid-confirm:hover{transform:scale(1.02);box-shadow:0 0 30px rgba(240,192,64,.5);}
+.bid-skip{flex:1;background:transparent;border:1.5px solid var(--border);border-radius:12px;padding:14px;color:var(--muted);font-family:'Sora',sans-serif;font-size:.9rem;cursor:pointer;transition:all .2s;}
+.bid-skip:hover{border-color:#555;color:var(--text);}
+#answer-section{display:none;animation:fadeUp .4s ease;}
+.bid-info-bar{text-align:center;margin-bottom:14px;padding:10px;background:rgba(240,192,64,.08);border:1px solid rgba(240,192,64,.2);border-radius:10px;font-family:'DM Mono',monospace;font-size:.9rem;color:var(--amber);}
+.options-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+.opt-btn{background:var(--surface);border:1.5px solid var(--border);border-radius:12px;padding:14px 16px;color:var(--text);font-family:'Sora',sans-serif;font-size:clamp(.82rem,1.8vw,.95rem);font-weight:600;cursor:pointer;text-align:left;display:flex;align-items:center;gap:10px;transition:all .2s;}
+.opt-btn:hover:not(:disabled){border-color:var(--gold);background:rgba(240,192,64,.1);transform:translateX(3px);}
+.opt-lbl{font-family:'DM Mono',monospace;font-weight:500;color:var(--amber);background:rgba(245,158,11,.15);border-radius:6px;padding:2px 8px;font-size:.8rem;min-width:26px;text-align:center;}
+.opt-btn.selected{border-color:var(--gold);background:rgba(240,192,64,.15);}
+.opt-btn.correct{border-color:var(--green);background:rgba(34,197,94,.18);animation:glowGreen .5s ease;}
+.opt-btn.wrong{border-color:var(--red);background:rgba(239,68,68,.18);animation:glowRed .5s ease;}
+.opt-btn:disabled{cursor:not-allowed;}
+@keyframes glowGreen{0%,100%{box-shadow:0 0 8px rgba(34,197,94,.4)}50%{box-shadow:0 0 25px rgba(34,197,94,.9)}}
+@keyframes glowRed{0%,100%{box-shadow:0 0 8px rgba(239,68,68,.4)}50%{box-shadow:0 0 25px rgba(239,68,68,.9)}}
+#skipped-section{display:none;text-align:center;padding:20px;animation:fadeUp .4s ease;}
+#skipped-section p{color:var(--muted);font-size:1rem;margin-bottom:16px;}
+.history-strip{display:flex;gap:4px;flex-wrap:wrap;margin-top:10px;justify-content:center;}
+.hist-dot{width:18px;height:18px;border-radius:4px;font-size:.55rem;font-weight:700;font-family:'DM Mono',monospace;display:flex;align-items:center;justify-content:center;}
+.hist-dot.win{background:rgba(34,197,94,.3);color:var(--green);}
+.hist-dot.loss{background:rgba(239,68,68,.3);color:var(--red);}
+.hist-dot.skip{background:rgba(255,255,255,.08);color:var(--muted);}
+
+/* RESULT */
+#result{display:none;text-align:center;max-width:500px;margin:0 auto;animation:fadeUp .8s ease;}
+.result-gavel{font-size:5rem;margin-bottom:12px;animation:hammerBounce 1.5s ease-in-out infinite;}
+#result h2{font-family:'Playfair Display',serif;font-size:clamp(2rem,5vw,3.5rem);color:var(--gold);margin-bottom:8px;}
+.final-budget{font-family:'DM Mono',monospace;font-size:clamp(2.5rem,7vw,5rem);font-weight:500;margin:16px 0;text-shadow:0 0 30px currentColor;}
+.final-budget.profit{color:var(--green);}
+.final-budget.loss{color:var(--red);}
+.stat-row{display:flex;justify-content:space-around;padding:16px;background:var(--card);border:1px solid var(--border);border-radius:12px;margin-bottom:24px;}
+.stat-item{text-align:center;}
+.stat-val{font-family:'DM Mono',monospace;font-size:1.5rem;color:var(--gold);}
+.stat-lbl{font-size:.7rem;color:var(--muted);text-transform:uppercase;letter-spacing:1px;margin-top:4px;}
+
+/* MODAL */
+.modal-bg{position:fixed;inset:0;z-index:100;background:rgba(0,0,0,.88);display:flex;align-items:center;justify-content:center;animation:fadeIn .25s ease;}
+.modal-box{background:var(--card);border:2px solid var(--gold);border-radius:20px;padding:34px 38px;max-width:440px;width:90%;text-align:center;box-shadow:0 0 60px rgba(240,192,64,.2);animation:scaleIn .35s cubic-bezier(.34,1.4,.64,1);}
+.modal-box h3{font-family:'Playfair Display',serif;font-size:1.7rem;color:var(--gold);margin-bottom:14px;}
+.modal-box p{font-size:.95rem;line-height:1.7;color:var(--text);margin-bottom:18px;}
+.modal-close{background:linear-gradient(135deg,var(--gold2),var(--gold));color:var(--bg);border:none;padding:12px 32px;border-radius:50px;font-family:'Playfair Display',serif;font-size:1rem;font-weight:700;cursor:pointer;transition:all .2s;}
+.modal-close:hover{transform:scale(1.05);}
+.toast{position:fixed;bottom:30px;left:50%;transform:translateX(-50%);background:var(--card);border:1.5px solid var(--border);border-radius:12px;padding:12px 24px;font-size:.9rem;color:var(--text);z-index:300;animation:toastAnim 2.5s ease forwards;white-space:nowrap;}
+@keyframes toastAnim{0%{opacity:0;transform:translate(-50%,20px)}15%{opacity:1;transform:translate(-50%,0)}75%{opacity:1;transform:translate(-50%,0)}100%{opacity:0;transform:translate(-50%,-10px)}}
+
+@keyframes fadeUp{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:translateY(0)}}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+@keyframes slideIn{from{opacity:0;transform:translateY(-16px)}to{opacity:1;transform:translateY(0)}}
+@keyframes scaleIn{from{transform:scale(.7);opacity:0}to{transform:scale(1);opacity:1}}
+.hidden{display:none!important;}
+@media(max-width:580px){
+  .options-grid{grid-template-columns:1fr;}
+  .bid-buttons{grid-template-columns:repeat(2,1fr);}
+  .rule-cards{grid-template-columns:1fr;}
+  .top-bar{flex-wrap:wrap;gap:8px;}
+}
+</style>
+</head>
+<body>
+<div id="app">
+
+<div id="intro">
+  <span class="gavel-icon">🔨</span>
+  <h1>HƏRRAC</h1>
+  <p class="subtitle">Sosial Tədqiqat · Biliklər Auksiyonu</p>
+  <div class="rule-cards">
+    <div class="rule-card"><span class="rule-icon">💰</span><div class="rule-title">Başlanğıc Büdcə</div><p>1000 AZN virtual pulla başlayırsınız</p></div>
+    <div class="rule-card"><span class="rule-icon">⏱️</span><div class="rule-title">Hərrac Vaxtı</div><p>10 saniyədə nə qədər vermək istədiyinizi seçin</p></div>
+    <div class="rule-card"><span class="rule-icon">✅</span><div class="rule-title">Düz Cavab</div><p>Qoyduğunuz pul qədər qazanırsınız</p></div>
+    <div class="rule-card"><span class="rule-icon">❌</span><div class="rule-title">Səhv Cavab</div><p>Qoyduğunuz pulu itirirsiniz. Strategiya vacibdir!</p></div>
+  </div>
+  <button class="btn-primary" onclick="showPlayerInput()">🔨 HƏRRACА QOŞUL</button>
+</div>
+
+<div id="player-input" style="display:none">
+  <h2>🧑‍💼 Adınız nədir?</h2>
+  <input class="styled-input" type="text" id="pname" placeholder="Adınızı yazın..." maxlength="20" onkeydown="if(event.key==='Enter')startGame()">
+  <button class="btn-primary" onclick="startGame()">BAŞLA</button>
+</div>
+
+<div id="game">
+  <div class="top-bar">
+    <div class="player-badge">🧑‍💼 <span id="player-name-display">Oyunçu</span></div>
+    <div class="q-progress" id="q-progress">Sual 1/18</div>
+    <div class="budget-display">
+      <div class="budget-label">Büdcə</div>
+      <div class="budget-value" id="budget-display">1000 ₼</div>
+    </div>
+  </div>
+  <div class="phase-banner auction" id="phase-banner">🔨 HƏRRAC MƏRHƏLƏSİ</div>
+  <div class="q-card" id="q-text">Sual yüklənir...</div>
+  <div class="timer-section">
+    <div class="timer-row">
+      <span class="timer-label" id="timer-label">Hərrac Vaxtı</span>
+      <span class="timer-count" id="timer-count">10</span>
+    </div>
+    <div class="timer-track"><div class="timer-fill" id="timer-fill"></div></div>
+  </div>
+  <div id="auction-section">
+    <div class="bid-display">
+      <div class="bid-label">Sizin Təklifiniz</div>
+      <div class="bid-amount" id="bid-amount">0 ₼</div>
+    </div>
+    <div class="bid-buttons">
+      <button class="bid-btn" onclick="addBid(50)">+50 ₼</button>
+      <button class="bid-btn" onclick="addBid(100)">+100 ₼</button>
+      <button class="bid-btn" onclick="addBid(200)">+200 ₼</button>
+      <button class="bid-btn max-btn" onclick="addBid('all')">HAMISI</button>
+    </div>
+    <div class="bid-actions">
+      <button class="bid-confirm" onclick="confirmBid()">🔨 TƏSDİQ ET</button>
+      <button class="bid-skip" onclick="skipQuestion()">ÖTÜR</button>
+    </div>
+  </div>
+  <div id="answer-section">
+    <div class="bid-info-bar" id="bid-info-bar">Qoyulan məbləğ: 0 ₼ · Düz cavab verin!</div>
+    <div class="options-grid" id="options-grid"></div>
+    <div class="history-strip" id="history-strip"></div>
+  </div>
+  <div id="skipped-section">
+    <p>Bu sualı ötürdünüz. Növbəti suala keçilir...</p>
+    <div class="history-strip" id="history-strip-skip"></div>
+  </div>
+</div>
+
+<div id="result">
+  <div class="result-gavel">🔨</div>
+  <h2 id="result-title">Hərrac Bitdi!</h2>
+  <div class="final-budget" id="final-budget">1000 ₼</div>
+  <p id="result-msg" style="color:var(--muted);margin-bottom:16px">Nəticəniz</p>
+  <div class="stat-row">
+    <div class="stat-item"><div class="stat-val" id="r-correct">0</div><div class="stat-lbl">Düz Cavab</div></div>
+    <div class="stat-item"><div class="stat-val" id="r-wrong">0</div><div class="stat-lbl">Yanlış</div></div>
+    <div class="stat-item"><div class="stat-val" id="r-skip">0</div><div class="stat-lbl">Ötürüldü</div></div>
+    <div class="stat-item"><div class="stat-val" id="r-earned">0</div><div class="stat-lbl">Qazanılan ₼</div></div>
+  </div>
+  <button class="btn-primary" onclick="restartGame()">🔄 YENİDƏN OYNA</button>
+</div>
+
+</div>
+
+<div class="modal-bg hidden" id="modal">
+  <div class="modal-box">
+    <h3 id="modal-title">—</h3>
+    <p id="modal-body"></p>
+    <button class="modal-close" onclick="closeModal()">DAVAM ET</button>
+  </div>
+</div>
+
+<script>
+// ─────────────────────────────────────────────────────────────
+// SUALLAR — hər sualda düzgün cavab variantı (ans) fərqlidir
+// ans: 0=A, 1=B, 2=C, 3=D
+// ─────────────────────────────────────────────────────────────
+const ALL_QUESTIONS = [
+
+  // ── 1 ── ans:1 (B)
+  { q:"Sosial tədqiqatda problemin düzgün müəyyənləşdirilməməsi hansı nəticəyə gətirib çıxarır?",
+    opts:["Tədqiqatın sürətlənməsinə","Nəticələrin etibarsız olmasına","Nümunənin genişlənməsinə","Statistik analizin asanlaşmasına"], ans:1 },
+
+  // ── 2 ── ans:1 (B)
+  { q:"Tədqiqat strategiyasının seçimi əsasən nədən asılıdır?",
+    opts:["Tədqiqatçının şəxsi marağından","Tədqiqatın məqsədi və suallarından","Statistik proqramın mövcudluğundan","Nümunənin sayından"], ans:1 },
+
+  // ── 3 ── ans:3 (D)
+  { q:"Longitudinal (təkrar) tədqiqatın əsas üstünlüyü nədir?",
+    opts:["Daha az vaxt tələb edir","Nümunə seçiminə ehtiyac yoxdur","Yalnız keyfiyyət məlumatı verir","Sosial dəyişiklikləri zaman daxilində izləyir"], ans:3 },
+
+  // ── 4 ── ans:2 (C)
+  { q:"Birdəfəlik (cross-sectional) tədqiqatın əsas məhdudiyyəti nədir?",
+    opts:["Statistik analiz aparmaq mümkün olmur","Məlumat toplamaq çox çətindir","Sosial dəyişikliklərin dinamikasını göstərmir","Sorğu tətbiq edilə bilmir"], ans:2 },
+
+  // ── 5 ── ans:1 (B)
+  { q:"Case study (müfəssəl tədqiqat) strategiyası hansı məqsədə xidmət edir?",
+    opts:["Böyük əhali qruplarını statistik öyrənmək","Bir hadisəni və ya qrupu dərindən analiz etmək","Statistik proqnozlar vermək","Eksperimental nəticələr əldə etmək"], ans:1 },
+
+  // ── 6 ── ans:1 (B)
+  { q:"Sosial tədqiqatlarda hipotezin əsas rolu nədir?",
+    opts:["Nəticələri avtomatik izah etmək","Tədqiqatın istiqamətini və yoxlanılacaq ehtimalı müəyyən etmək","Statistik hesablamaları aparmaq","Sorğu suallarını hazırlamaq"], ans:1 },
+
+  // ── 7 ── ans:0 (A)
+  { q:"Sosial tədqiqatlarda 'etibarlılıq' (reliability) nəyi ifadə edir?",
+    opts:["Ölçmənin sabit və təkrar edilə bilən olmasını","Məlumatların statistik analizini","Nümunənin böyük olmasını","Məlumatların miqdarını"], ans:0 },
+
+  // ── 8 ── ans:1 (B)
+  { q:"Sorğu metodunun hansı əsas zəif cəhəti var?",
+    opts:["Statistik analiz mümkün olmur","Respondentlər qeyri-dəqiq cavab verə bilər","Məlumat toplamaq çox asandır","Kiçik nümunə tələb edir"], ans:1 },
+
+  // ── 9 ── ans:0 (A)
+  { q:"Müşahidə metodunun ən mühüm üstünlüyü nədir?",
+    opts:["İnsanların real davranışını öyrənməyə imkan verir","Yalnız statistik məlumat verir","Eksperiment tələb edir","Sorğu ilə eyni nəticəni verir"], ans:0 },
+
+  // ── 10 ── ans:3 (D)
+  { q:"Tədqiqat nəticələrinin obyektivliyini artırmaq üçün ən uyğun üsul hansıdır?",
+    opts:["Yalnız bir mənbəyə istinad etmək","Sorğu suallarını azaltmaq","Kiçik nümunə seçmək","Müxtəlif metodlardan eyni vaxtda istifadə etmək"], ans:3 },
+
+  // ── 11 ── ans:0 (A)
+  { q:"Sosial tədqiqat nəticələrinin sosial siyasətdəki rolu nədir?",
+    opts:["Qərarların elmi əsaslarla qəbul edilməsinə kömək edir","Yalnız akademik məqsəd daşıyır","Yalnız statistik hesabat hazırlayır","Siyasi qərarlara heç bir təsir etmir"], ans:0 },
+
+  // ── 12 ── ans:3 (D)
+  { q:"Sosial tədqiqatda məlumatların kodlaşdırılması nə deməkdir?",
+    opts:["Məlumatların toplanması prosesi","Nəticələrin yazılı şəkildə təqdim edilməsi","Sorğu suallarının hazırlanması","Məlumatların analiz üçün sistemləşdirilməsi"], ans:3 },
+
+  // ── 13 ── ans:0 (A)
+  { q:"Tədqiqat strategiyasının əsas funksiyası nədir?",
+    opts:["Tədqiqatın ümumi istiqamətini və metodoloji çərçivəsini müəyyən etmək","Statistik hesablamaları aparmaq","Sorğu suallarını yazmaq","Yekun nəticələri təqdim etmək"], ans:0 },
+
+  // ── 14 ── ans:1 (B)
+  { q:"Uzunmüddətli sosial tədqiqatların ən mühüm problemi nə ola bilər?",
+    opts:["Statistik analiz mümkün olmur","Zaman və maliyyə baxımından çox resurs tələb edir","Nümunə seçmək mümkün deyil","Məlumat toplamaq artıq asandır"], ans:1 },
+
+  // ── 15 ── ans:3 (D)
+  { q:"Aşağıdakılardan hansı kəmiyyət (kvantitativ) tədqiqata aiddir?",
+    opts:["Həyat hekayələrinin analizi","İştirakçı müşahidəsi","Dərin müsahibələr","Statistik məlumatların rəqəmsal təhlili"], ans:3 },
+
+  // ── 16 ── ans:2 (C)
+  { q:"Birdəfəlik tədqiqat hansı suala cavab vermək üçün ən uyğundur?",
+    opts:["Sosial dəyişiklik zamanla necə baş verir?","İnsanların həyat təcrübəsi necədir?","Müəyyən bir anda vəziyyət necədir?","Proseslər uzun müddətdə necə inkişaf edir?"], ans:2 },
+
+  // ── 17 ── ans:2 (C)
+  { q:"Hansı metod keyfiyyət tədqiqatına daha çox uyğundur?",
+    opts:["Böyük miqyaslı sorğular","Statistik rəqəm analizi","Dərin müsahibələr və müşahidə","Eksperimental testlər"], ans:2 },
+
+  // ── 18 ── ans:1 (B)
+  { q:"Uzunmüddətli tədqiqatların əsas üstünlüyü nədir?",
+    opts:["Az resurs tələb edir","Sosial dəyişiklikləri zaman daxilində izləyir","Yalnız statistik məlumat verir","Kiçik nümunə ilə aparılır"], ans:1 },
+
+  // ── 19 ── ans:0 (A)
+  { q:"'Əsaslılıq' (validity) sosial tədqiqatda nəyi bildirir?",
+    opts:["Ölçmənin həqiqətən ölçmək istədiyi şeyi ölçməsini","Nümunənin böyük götürülməsini","Məlumatların çox olmasını","Tədqiqatın sürətli aparılmasını"], ans:0 },
+
+  // ── 20 ── ans:1 (B)
+  { q:"Keyfiyyət tədqiqatında ən çox hansı məlumat toplama metodu istifadə olunur?",
+    opts:["Statistik sınaq","Müsahibə və müşahidə","Laboratoriya eksperimenti","Riyazi modelləşdirmə"], ans:1 },
+
+  // ── 21 ── ans:2 (C)
+  { q:"Reprezentativ nümunə (representative sample) nədir?",
+    opts:["Yalnız ekspertlərdən ibarət qrup","Ən böyük mümkün nümunə","Əhalinin xüsusiyyətlərini əks etdirən seçki","Seçilmiş peşəkarlar qrupu"], ans:2 },
+
+  // ── 22 ── ans:1 (B)
+  { q:"Sosial tədqiqatda 'dəyişən' (variable) nə deməkdir?",
+    opts:["Tədqiqatın başlığı","Dəyişə bilən xarakteristika","Sabit bir ölçüm","Tədqiqatçının rəyi"], ans:1 },
+
+  // ── 23 ── ans:3 (D)
+  { q:"'Asılı dəyişən' (dependent variable) nədir?",
+    opts:["Tədqiqatçının birbaşa idarə etdiyi dəyişən","Ölçülməyən amil","Sabit qalan kəmiyyət","Başqa dəyişəndən təsirlənən nəticə dəyişəni"], ans:3 },
+
+  // ── 24 ── ans:0 (A)
+  { q:"'Müstəqil dəyişən' (independent variable) nədir?",
+    opts:["Tədqiqatçının idarə etdiyi, digər dəyişənə təsir edən dəyişən","Nəticə dəyişəni","Ölçülməyən amil","Sabit kəmiyyət"], ans:0 },
+
+  // ── 25 ── ans:1 (B)
+  { q:"Kvantitativ tədqiqat hansı məlumat növünə üstünlük verir?",
+    opts:["Hekayəyə əsaslanan məlumata","Rəqəmsal və ölçülə bilən məlumata","Fərdi yaşantı hekayələrinə","Tarixi arxiv sənədlərinə"], ans:1 },
+
+  // ── 26 ── ans:3 (D)
+  { q:"Sosial tədqiqatda 'triangulyasiya' nə deməkdir?",
+    opts:["Üçbucaq metodla nümunə seçimi","Üç sualdan ibarət anket","Üç fərqli nümunə qrupu yaratmaq","Nəticənin etibarlılığı üçün çoxlu metoddan istifadə"], ans:3 },
+
+  // ── 27 ── ans:1 (B)
+  { q:"Etnografik tədqiqat əsasən necə həyata keçirilir?",
+    opts:["Laboratoriyada eksperiment şəklində","Tədqiq edilən toplumda uzun müddət yaşayaraq müşahidə ilə","Onlayn kütləvi sorğu ilə","Arxiv sənədlərinin analizi ilə"], ans:1 },
+
+  // ── 28 ── ans:2 (C)
+  { q:"Pilot tədqiqat nə məqsədlə aparılır?",
+    opts:["Yekun nəticə əldə etmək üçün","Nümunəni maksimum böyütmək üçün","Əsas tədqiqatdan əvvəl metod və alətləri sınamaq üçün","Maliyyə xərclərini azaltmaq üçün"], ans:2 },
+
+  // ── 29 ── ans:2 (C)
+  { q:"Fokus qrup tədqiqatında iştirakçı sayı adətən necə olur?",
+    opts:["1–2 nəfər","50–100 nəfər","6–12 nəfər","200-dən çox nəfər"], ans:2 },
+
+  // ── 30 ── ans:1 (B)
+  { q:"Məzmun analizi (content analysis) hansı məlumat növü ilə işləyir?",
+    opts:["Laboratoriya ölçüm nəticələri","Mətn, şəkil, media kimi kommunikasiya məzmunu","Fiziki ölçü göstəriciləri","Genetik laboratoriya məlumatları"], ans:1 },
+
+  // ── 31 ── ans:3 (D)
+  { q:"'Nümunə çıxarımı' (sampling) tədqiqatda nəyi əhatə edir?",
+    opts:["Bütün əhali haqqında məlumat toplamaq","Məlumatları kodlaşdırmaq","Hipotezi formüləşdirmək","Əhalidən tədqiqat üçün alt qrup seçmək"], ans:3 },
+
+  // ── 32 ── ans:1 (B)
+  { q:"Təsadüfi seçim (random sampling) metodunun üstünlüyü nədir?",
+    opts:["Daha az vaxt tələb edir","Hər fərdin seçilmə ehtimalı bərabərdir, yan tutma azalır","Daha ucuz başa gəlir","Daha kiçik nümunə verir"], ans:1 },
+
+  // ── 33 ── ans:0 (A)
+  { q:"Sosial tədqiqatda etik prinsiplər əsasən nəyi əhatə edir?",
+    opts:["İştirakçıların razılığını, məxfiliyini və zərər görməməsini","Yalnız maliyyə hesabatını","Statistik düzgünlüyü","Nümunənin böyüklüyünü"], ans:0 },
+
+  // ── 34 ── ans:1 (B)
+  { q:"'Şüurlu razılıq' (informed consent) nə deməkdir?",
+    opts:["İştirakçılara ödəniş verilməsi","Tədqiqat haqqında tam məlumat verilərək könüllü razılıq alınması","Anonim sorğu aparılması","İştirakçıların test edilməsi"], ans:1 },
+
+  // ── 35 ── ans:2 (C)
+  { q:"Sənəd analizi metodu hansı halda xüsusilə faydalıdır?",
+    opts:["Canlı müşahidə mümkün olduqda","Eksperiment aparılmasında","Keçmiş hadisə və prosesləri araşdırmaqda","Böyük nümunə tələb olunduqda"], ans:2 },
+
+  // ── 36 ── ans:1 (B)
+  { q:"'Genəllənə bilmə' (generalizability) sosial tədqiqatda nəyi bildirir?",
+    opts:["Nəticələrin uzun yazılmasını","Tədqiqat nəticələrinin geniş əhaliyə tətbiq edilə bilməsini","Uzun sorğu hazırlanmasını","Tədqiqatın bir neçə ölkədə aparılmasını"], ans:1 },
+
+  // ── 37 ── ans:3 (D)
+  { q:"Kvantitativ tədqiqatda hansı statistik metodlar ən çox istifadə edilir?",
+    opts:["Müsahibə protokolları","Hekayə analizi","Etnografiya","Reqressiya analizi, ortalama, standart sapma"], ans:3 },
+
+  // ── 38 ── ans:1 (B)
+  { q:"Tədqiqatçının öyrəndiyi qrupa fiziki olaraq daxil olması hansı metod adlanır?",
+    opts:["Eksperimental metod","İştirakçı müşahidəsi (participant observation)","Telefon sorğusu","Arxiv tədqiqatı"], ans:1 },
+
+  // ── 39 ── ans:0 (A)
+  { q:"Keyfiyyət tədqiqatının əsas məhdudiyyəti nədir?",
+    opts:["Nəticələr geniş əhaliyə asanlıqla genəllənə bilmir","Statistik məlumat toplamır","Çox ucuz başa gəlir","Çox sürətli aparılır"], ans:0 },
+
+  // ── 40 ── ans:2 (C)
+  { q:"Strukturlaşdırılmamış müsahibənin əsas üstünlüyü nədir?",
+    opts:["Standart nəticə verir","Statistik analiz üçün idealdır","İştirakçının öz sözlərini dərindən ifadə etməsinə imkan verir","Az vaxt tələb edir"], ans:2 },
+
+  // ── 41 ── ans:1 (B)
+  { q:"Kvazi-eksperimental tədqiqat nə zaman seçilir?",
+    opts:["Tam eksperimental şərait mümkün olduqda","Tam eksperimental şərait yaratmaq mümkün olmadıqda","Yalnız keyfiyyət tədqiqatında","Sənəd araşdırmasında"], ans:1 },
+
+  // ── 42 ── ans:3 (D)
+  { q:"'Açıq sual' (open-ended question) nə deməkdir?",
+    opts:["Yalnız bəli/xeyr cavabı olan sual","Ekspertlərə verilən gizli sual","Çoxseçimli test sualı","Respondentin öz sözlərini istifadə edərək cavabladığı sual"], ans:3 },
+
+  // ── 43 ── ans:1 (B)
+  { q:"'Qapalı sual' (closed question) nəyi ifadə edir?",
+    opts:["Anonim sual","Əvvəlcədən müəyyən cavab seçənəkləri olan sual","Yalnız ekspertlərə verilən sual","Gizli tutulan sual"], ans:1 },
+
+  // ── 44 ── ans:2 (C)
+  { q:"Tədqiqat prosesinin ən birinci addımı adətən hansıdır?",
+    opts:["Məlumat toplamaq","Nəticə yazmaq","Problem və tədqiqat sualını müəyyənləşdirmək","Statistik analiz aparmaq"], ans:2 },
+
+  // ── 45 ── ans:0 (A)
+  { q:"'Nəzəri çərçivə' (theoretical framework) tədqiqata nə verir?",
+    opts:["Tədqiqatın konseptual əsasını müəyyən edir","Maliyyə planlamasını sadələşdirir","Nümunəni böyüdür","Sorğu suallarını qısaldır"], ans:0 },
+
+  // ── 46 ── ans:1 (B)
+  { q:"Komparativ (müqayisəli) tədqiqat hansı məqsəd üçün ən uyğundur?",
+    opts:["Bir insanı dərindən öyrənmək","İki və ya daha çox qrup, dövr və ya ölkəni müqayisə etmək","Statistik ortalama hesablamaq","Eksperiment aparmaq"], ans:1 },
+
+  // ── 47 ── ans:3 (D)
+  { q:"Tədqiqatda 'korrelyasiya' nə deməkdir?",
+    opts:["Bir dəyişənin digərinin səbəbi olması","Sabit kəmiyyət","Nümunənin ölçüsü","İki dəyişən arasında əlaqə, lakin səbəb-nəticə iddiası olmadan"], ans:3 },
+
+  // ── 48 ── ans:1 (B)
+  { q:"Anket sorğusunun əsas üstünlüyü nədir?",
+    opts:["Dərin fərdi analiz verir","Qısa müddətdə böyük nümunədən məlumat toplamaq imkanı","Müşahidədən daha etibarlıdır","Eksperiment tələb edir"], ans:1 },
+
+  // ── 49 ── ans:0 (A)
+  { q:"Fenomenoloji tədqiqat əsasən nəyi öyrənir?",
+    opts:["Fərdlərin müəyyən hadisəni necə yaşadığını və mənalandırdığını","Böyük qrupların statistikasını","Tarixi sənədləri","Eksperimental nəticələri"], ans:0 },
+
+  // ── 50 ── ans:1 (B)
+  { q:"Diskurs analizi (discourse analysis) nəyi tədqiq edir?",
+    opts:["Rəqəmsal məlumatları","Dilin sosial konstruksiyada necə istifadə edildiyini","Nümunə seçim metodunu","Statistik dəyişənləri"], ans:1 },
+
+  // ── 51 ── ans:2 (C)
+  { q:"Grounded theory metodunun əsas xüsusiyyəti nədir?",
+    opts:["Əvvəlcədən nəzəriyyə irəli sürülür","Statistik analiz aparılır","Məlumatlardan yeni nəzəriyyə yaradılır","Yalnız sorğudan istifadə edilir"], ans:2 },
+
+  // ── 52 ── ans:1 (B)
+  { q:"'Konfidensallıq' (confidentiality) sosial tədqiqatda nə deməkdir?",
+    opts:["Məlumatların açıq paylaşılması","İştirakçıların şəxsi məlumatlarının qorunması","Tədqiqatın maliyyə məxfiliyi","Nümunənin gizli seçilməsi"], ans:1 },
+
+  // ── 53 ── ans:3 (D)
+  { q:"'Ağ qar nümunəsi' (snowball sampling) hansı vəziyyətdə istifadə olunur?",
+    opts:["Böyük rəsmi qurumları tədqiq edərkən","Statistik analiz üçün","Eksperiment zamanı","Çətin əlçatan və ya qapalı qrupları tədqiq edərkən"], ans:3 },
+
+  // ── 54 ── ans:1 (B)
+  { q:"Fəaliyyət tədqiqatı (action research) nəyi hədəfləyir?",
+    opts:["Yalnız nəzəri bilik toplamaq","Praktiki problemləri həll etmək və real dəyişiklik yaratmaq","Böyük statistik nümunə əldə etmək","Tarixi hadisələri öyrənmək"], ans:1 },
+
+  // ── 55 ── ans:0 (A)
+  { q:"'Konstruktivizm' sosial tədqiqatda nəyi iddia edir?",
+    opts:["Sosial həqiqətin insanlar tərəfindən birgə qurulduğunu","Sosial həqiqətin tamamilə obyektiv olduğunu","Rəqəmsal məlumatların üstünlüyünü","Eksperiment olmadan tədqiqat edilə bilmədiyini"], ans:0 },
+
+  // ── 56 ── ans:1 (B)
+  { q:"Positivist yanaşma sosial tədqiqatda nəyi önə çəkir?",
+    opts:["Subyektiv fərdi təcrübəni","Elmi metodla ölçülə bilən, obyektiv həqiqəti","Şəxsi nərrativ hekayəni","Fəlsəfi şərhi"], ans:1 },
+
+  // ── 57 ── ans:2 (C)
+  { q:"'Aralıq dəyişən' (intervening variable) nədir?",
+    opts:["Ölçülməyən dəyişən","Ən böyük dəyər","Müstəqil və asılı dəyişən arasında vasitəçilik edən dəyişən","Sabit kəmiyyət"], ans:2 },
+
+  // ── 58 ── ans:0 (A)
+  { q:"Ədəbiyyat icmalı (literature review) tədqiqat prosesindəki rolu nədir?",
+    opts:["Mövcud bilikləri qiymətləndirib tədqiqatın boşluğunu müəyyən etmək","Məlumatları kodlaşdırmaq","Statistik analiz aparmaq","Nümunəni seçmək"], ans:0 },
+];
+
+// ─────────────────────────────────────────────────────────────
+// STATE
+// ─────────────────────────────────────────────────────────────
+const BUDGET_START=1000, AUCTION_TIME=10, ANSWER_TIME=20;
+let questions=[], qIdx=0, budget=BUDGET_START, currentBid=0;
+let playerName="Oyunçu", timerInterval=null, timeLeft=0;
+let phase="auction", answered=false;
+let history=[], stats={correct:0,wrong:0,skip:0,earned:0};
+
+// ─────────────────────────────────────────────────────────────
+// AUDIO
+// ─────────────────────────────────────────────────────────────
+let actx=null;
+function getCtx(){if(!actx)actx=new(window.AudioContext||window.webkitAudioContext)();return actx;}
+function tone(f,d,t='sine',g=.25){try{const c=getCtx(),o=c.createOscillator(),gn=c.createGain();o.connect(gn);gn.connect(c.destination);o.type=t;o.frequency.value=f;gn.gain.setValueAtTime(g,c.currentTime);gn.gain.exponentialRampToValueAtTime(.001,c.currentTime+d);o.start();o.stop(c.currentTime+d);}catch(e){}}
+function sndTick()   {tone(600,.07,'square',.08);}
+function sndBid()    {tone(880,.12,'sine',.25);}
+function sndConfirm(){[440,550,660].forEach((f,i)=>setTimeout(()=>tone(f,.15,'sine',.3),i*80));}
+function sndCorrect(){[523,659,784,1047].forEach((f,i)=>setTimeout(()=>tone(f,.2,'sine',.35),i*100));}
+function sndWrong()  {[400,300,200].forEach((f,i)=>setTimeout(()=>tone(f,.25,'sawtooth',.3),i*140));}
+function sndSkip()   {tone(300,.18,'triangle',.15);}
+function sndFinal()  {[523,587,659,784,880].forEach((f,i)=>setTimeout(()=>tone(f,.22,'sine',.38),i*110));}
+
+// ─────────────────────────────────────────────────────────────
+// NAVIGATION
+// ─────────────────────────────────────────────────────────────
+function showPlayerInput(){
+  document.getElementById('intro').style.display='none';
+  document.getElementById('player-input').style.display='block';
+  sndConfirm();
+}
+
+function startGame(){
+  playerName=document.getElementById('pname').value.trim()||"Oyunçu";
+  document.getElementById('player-input').style.display='none';
+
+  // Shuffle all 58, pick 18
+  const shuffled=[...ALL_QUESTIONS].sort(()=>Math.random()-.5);
+  questions=shuffled.slice(0,18);
+
+  budget=BUDGET_START; qIdx=0;
+  stats={correct:0,wrong:0,skip:0,earned:0}; history=[];
+  document.getElementById('player-name-display').textContent=playerName;
+  document.getElementById('game').style.display='block';
+  document.getElementById('result').style.display='none';
+  updateBudgetDisplay();
+  loadQuestion();
+}
+
+// ─────────────────────────────────────────────────────────────
+// QUESTION FLOW
+// ─────────────────────────────────────────────────────────────
+function loadQuestion(){
+  answered=false; currentBid=0;
+  if(qIdx>=questions.length||budget<=0){endGame();return;}
+  document.getElementById('q-progress').textContent=`Sual ${qIdx+1}/18`;
+  document.getElementById('q-text').textContent=questions[qIdx].q;
+  document.getElementById('bid-amount').textContent='0 ₼';
+
+  const grid=document.getElementById('options-grid');
+  grid.innerHTML='';
+  ['A','B','C','D'].forEach((lbl,i)=>{
+    const b=document.createElement('button');
+    b.className='opt-btn'; b.id=`opt-${i}`;
+    b.innerHTML=`<span class="opt-lbl">${lbl}</span>${questions[qIdx].opts[i]}`;
+    b.onclick=()=>chooseAnswer(i);
+    grid.appendChild(b);
+  });
+  showAuctionPhase();
+}
+
+function showAuctionPhase(){
+  phase='auction'; currentBid=0;
+  document.getElementById('bid-amount').textContent='0 ₼';
+  document.getElementById('auction-section').style.display='block';
+  document.getElementById('answer-section').style.display='none';
+  document.getElementById('skipped-section').style.display='none';
+  document.getElementById('phase-banner').textContent='🔨 HƏRRAC MƏRHƏLƏSİ';
+  document.getElementById('phase-banner').className='phase-banner auction';
+  document.getElementById('timer-label').textContent='Hərrac Vaxtı';
+  startTimer(AUCTION_TIME,()=>confirmBid());
+}
+
+function showAnswerPhase(){
+  phase='answer'; answered=false;
+  document.getElementById('auction-section').style.display='none';
+  document.getElementById('answer-section').style.display='block';
+  document.getElementById('skipped-section').style.display='none';
+  document.getElementById('phase-banner').textContent='⏳ CAVAB MƏRHƏLƏSİ';
+  document.getElementById('phase-banner').className='phase-banner answer';
+  document.getElementById('timer-label').textContent='Cavab Vaxtı';
+  document.getElementById('bid-info-bar').textContent=`Qoyulan məbləğ: ${currentBid} ₼  ·  Düz cavab verin!`;
+  document.querySelectorAll('.opt-btn').forEach(b=>{b.disabled=false;b.className='opt-btn';});
+  updateHistoryStrip('history-strip');
+  startTimer(ANSWER_TIME,()=>timeUpAnswer());
+}
+
+// ─────────────────────────────────────────────────────────────
+// TIMER
+// ─────────────────────────────────────────────────────────────
+function startTimer(secs,onEnd){
+  clearInterval(timerInterval); timeLeft=secs;
+  updateTimerUI(secs,secs);
+  timerInterval=setInterval(()=>{
+    timeLeft--;
+    updateTimerUI(timeLeft,secs);
+    if(timeLeft<=3&&timeLeft>0)sndTick();
+    if(timeLeft<=0){clearInterval(timerInterval);onEnd();}
+  },1000);
+}
+function updateTimerUI(t,max){
+  const el=document.getElementById('timer-count'),fill=document.getElementById('timer-fill');
+  el.textContent=t; el.className='timer-count'+(t<=3?' urgent':'');
+  fill.style.width=(t/max*100)+'%';
+  fill.style.background=t<=3?'linear-gradient(90deg,#ef4444,#f97316)':'linear-gradient(90deg,var(--amber),var(--gold))';
+}
+
+// ─────────────────────────────────────────────────────────────
+// BID
+// ─────────────────────────────────────────────────────────────
+function addBid(amount){
+  if(phase!=='auction')return;
+  currentBid=amount==='all'?budget:Math.min(currentBid+amount,budget);
+  currentBid=Math.max(0,currentBid);
+  const el=document.getElementById('bid-amount');
+  el.textContent=currentBid+' ₼';
+  el.classList.remove('bump'); void el.offsetWidth; el.classList.add('bump');
+  sndBid();
+  spawnMoney(el);
+}
+
+function spawnMoney(anchor){
+  const p=document.createElement('div');
+  p.className='money-particle';
+  p.textContent=['💰','💵','🪙'][Math.floor(Math.random()*3)];
+  const r=anchor.getBoundingClientRect();
+  p.style.left=(r.left+r.width/2+(-20+Math.random()*40))+'px';
+  p.style.top=(r.top-10)+'px';
+  document.body.appendChild(p);
+  setTimeout(()=>p.remove(),1300);
+}
+
+function confirmBid(){
+  clearInterval(timerInterval);
+  if(phase!=='auction')return;
+  if(currentBid<=0){showToast('❗ Minimum 1 ₼ qoymalısınız!');skipQuestion();return;}
+  sndConfirm();
+  showAnswerPhase();
+}
+
+function skipQuestion(){
+  clearInterval(timerInterval);
+  if(phase!=='auction')return;
+  phase='skipped'; sndSkip();
+  history.push({result:'skip',bid:0,earned:0});
+  stats.skip++;
+  document.getElementById('auction-section').style.display='none';
+  document.getElementById('answer-section').style.display='none';
+  document.getElementById('skipped-section').style.display='block';
+  document.getElementById('phase-banner').textContent='⏭ ÖTÜRÜLDÜ';
+  updateHistoryStrip('history-strip-skip');
+  setTimeout(()=>{qIdx++;loadQuestion();},1500);
+}
+
+// ─────────────────────────────────────────────────────────────
+// ANSWER
+// ─────────────────────────────────────────────────────────────
+function chooseAnswer(idx){
+  if(answered||phase!=='answer')return;
+  answered=true; clearInterval(timerInterval);
+  document.querySelectorAll('.opt-btn').forEach(b=>b.disabled=true);
+  document.getElementById(`opt-${idx}`).classList.add('selected');
+
+  setTimeout(()=>{
+    const correct=questions[qIdx].ans;
+    const lbls=['A','B','C','D'];
+    if(idx===correct){
+      document.getElementById(`opt-${idx}`).classList.replace('selected','correct');
+      budget+=currentBid; stats.correct++; stats.earned+=currentBid;
+      history.push({result:'win',bid:currentBid,earned:currentBid});
+      sndCorrect(); updateBudgetDisplay();
+      showModal('🎉 Düzgün Cavab!',`+${currentBid} ₼ qazandınız!<br><br>Büdcəniz: <strong>${budget} ₼</strong>`,()=>{qIdx++;loadQuestion();});
+    } else {
+      document.getElementById(`opt-${idx}`).classList.replace('selected','wrong');
+      document.getElementById(`opt-${correct}`).classList.add('correct');
+      budget=Math.max(0,budget-currentBid); stats.wrong++;
+      history.push({result:'loss',bid:currentBid,earned:-currentBid});
+      sndWrong(); updateBudgetDisplay();
+      showModal('❌ Yanlış Cavab!',`−${currentBid} ₼ itirdiniz!<br><br>Düzgün cavab: <strong>${lbls[correct]}) ${questions[qIdx].opts[correct]}</strong><br><br>Büdcəniz: <strong>${budget} ₼</strong>`,()=>{qIdx++;loadQuestion();});
+    }
+  },500);
+}
+
+function timeUpAnswer(){
+  if(answered)return;
+  answered=true;
+  document.querySelectorAll('.opt-btn').forEach(b=>b.disabled=true);
+  const correct=questions[qIdx].ans;
+  const lbls=['A','B','C','D'];
+  document.getElementById(`opt-${correct}`).classList.add('correct');
+  budget=Math.max(0,budget-currentBid); stats.wrong++;
+  history.push({result:'loss',bid:currentBid,earned:-currentBid});
+  sndWrong(); updateBudgetDisplay();
+  showModal('⏱️ Vaxt Bitdi!',`−${currentBid} ₼ itirdiniz!<br><br>Düzgün cavab: <strong>${lbls[correct]}) ${questions[qIdx].opts[correct]}</strong><br><br>Büdcəniz: <strong>${budget} ₼</strong>`,()=>{qIdx++;loadQuestion();});
+}
+
+// ─────────────────────────────────────────────────────────────
+// HELPERS
+// ─────────────────────────────────────────────────────────────
+function updateHistoryStrip(id){
+  const el=document.getElementById(id); if(!el)return;
+  el.innerHTML='';
+  history.forEach(h=>{
+    const d=document.createElement('div');
+    d.className='hist-dot '+h.result;
+    d.title=h.result==='win'?`+${h.bid}₼`:h.result==='loss'?`-${h.bid}₼`:'skip';
+    d.textContent=h.result==='win'?'✓':h.result==='loss'?'✗':'−';
+    el.appendChild(d);
+  });
+}
+function updateBudgetDisplay(){
+  const el=document.getElementById('budget-display');
+  el.textContent=budget+' ₼';
+  el.className='budget-value'+(budget<200?' losing':'');
+}
+function showToast(msg){
+  const t=document.createElement('div');
+  t.className='toast'; t.textContent=msg;
+  document.body.appendChild(t);
+  setTimeout(()=>t.remove(),2600);
+}
+let modalCb=null;
+function showModal(title,body,cb){
+  document.getElementById('modal-title').textContent=title;
+  document.getElementById('modal-body').innerHTML=body;
+  document.getElementById('modal').classList.remove('hidden');
+  modalCb=cb||null;
+}
+function closeModal(){
+  document.getElementById('modal').classList.add('hidden');
+  if(modalCb){modalCb();modalCb=null;}
+}
+
+// ─────────────────────────────────────────────────────────────
+// END GAME
+// ─────────────────────────────────────────────────────────────
+function endGame(){
+  clearInterval(timerInterval);
+  document.getElementById('game').style.display='none';
+  const result=document.getElementById('result');
+  result.style.display='block';
+  const profit=budget-BUDGET_START;
+  const fb=document.getElementById('final-budget');
+  fb.textContent=budget+' ₼';
+  fb.className='final-budget '+(budget>=BUDGET_START?'profit':'loss');
+  let title='Hərrac Bitdi!', msg='';
+  if(budget>=2000){title='Möhtəşəm Hərracçı! 🏆';msg='Büdcənizi ikiqat artırdınız!';}
+  else if(budget>BUDGET_START){title='Yaxşı Strategiya! 🌟';msg=`+${profit} ₼ qazandınız!`;}
+  else if(budget===BUDGET_START){title='Sıfır-Sıfır! ⚖️';msg='Nə qazandınız, nə itirdiniz.';}
+  else{title='Büdcə Azaldı! 📉';msg=`${Math.abs(profit)} ₼ itirdiniz.`;}
+  document.getElementById('result-title').textContent=title;
+  document.getElementById('result-msg').textContent=`${playerName} — ${msg}`;
+  document.getElementById('r-correct').textContent=stats.correct;
+  document.getElementById('r-wrong').textContent=stats.wrong;
+  document.getElementById('r-skip').textContent=stats.skip;
+  document.getElementById('r-earned').textContent=(stats.earned>0?'+':'')+stats.earned;
+  budget>=BUDGET_START?sndFinal():sndWrong();
+}
+
+function restartGame(){
+  document.getElementById('result').style.display='none';
+  document.getElementById('player-input').style.display='block';
+  document.getElementById('pname').value='';
+  sndConfirm();
+}
+</script>
+</body>
+</html>
